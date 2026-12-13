@@ -1,7 +1,31 @@
 defmodule WeatherData do
   @moduledoc """
-  Documentation for `WeatherData`.
+  Small client for the NWS API (https://api.weather.gov).
   """
+
+  @doc """
+  Fetch a GET request for all currently active alerts
+  based on the provided state
+
+  ## Examples
+    iex> WeatherData.alerts_active("AL")
+    ["High Surf Advisory issued December 12 at 2:54PM CST until December 15 at 12:00AM CST by NWS Mobile AL"]
+
+  """
+  def alerts_active(state) do
+    state = String.upcase(state)
+
+    {:ok, response} = Req.get("https://api.weather.gov/alerts/active",
+        headers: [user_agent: "gatewaybit-app"],
+        params: [area: state]
+    )
+
+    response.body["features"]
+    |> Enum.map(fn f -> f["properties"]["headline"] end)
+    |> IO.inspect()
+
+  end
+  
 
   @doc """
   Fetches a GET request for `office_id`
